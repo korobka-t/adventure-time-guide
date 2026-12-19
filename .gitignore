@@ -1,0 +1,10 @@
+# кэш загрузок скриптов (перекачивается npm run fetch:all)
+scripts/.cache/
+
+# node / системный мусор
+node_modules/
+npm-debug.log*
+.DS_Store
+Thumbs.db
+desktop.ini
+*.log

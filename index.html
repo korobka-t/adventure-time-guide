@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Время приключений — гид по сериям в порядке из таблицы</title>
+<meta name="description" content="Все 175 серий «Времени приключений» в порядке из вашей таблицы: зачем смотреть каждую, что в ней важно для сюжета, и плеер прямо на странице.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%2317293d'/%3E%3Cpath d='M50 12 88 50 50 88 12 50Z' fill='%23ffd166'/%3E%3Ccircle cx='50' cy='50' r='13' fill='%2317293d'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;800&family=Unbounded:wght@600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="brand" href="#/" aria-label="Время приключений — гид">
+    <span class="brand__mark" aria-hidden="true">
+      <svg viewBox="0 0 48 48" width="34" height="34"><path d="M24 3 45 24 24 45 3 24Z" fill="#ffd166"/><path d="M24 3 45 24 24 24Z" fill="#ffb703"/><circle cx="24" cy="24" r="7" fill="#17293d"/></svg>
+    </span>
+    <span class="brand__text">
+      <strong>Время приключений</strong>
+      <small>гид по сериям · <span id="brand-count">175</span> в порядке из таблицы</small>
+    </span>
+  </a>
+  <div class="topbar__progress" id="topbar-progress" title="Просмотрено серий">
+    <div class="progress-ring" aria-hidden="true">
+      <svg viewBox="0 0 36 36" width="36" height="36"><circle cx="18" cy="18" r="15.5" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="4"/><circle id="ring-fg" cx="18" cy="18" r="15.5" fill="none" stroke="#ffd166" stroke-width="4" stroke-linecap="round" stroke-dasharray="97.4" stroke-dashoffset="97.4" transform="rotate(-90 18 18)"/></svg>
+      <span id="ring-text">0%</span>
+    </div>
+    <span class="topbar__progress-label"><b id="done-count">0</b> / <span id="total-count">175</span> просмотрено</span>
+    <button class="btn btn--ghost btn--small" id="btn-continue" hidden>Продолжить →</button>
+  </div>
+</header>
+
+<div class="hero" id="hero">
+  <div class="hero__bg" aria-hidden="true"></div>
+  <div class="hero__inner">
+    <div class="hero__text">
+      <p class="hero__kicker">мультсериал · 2010–2018 · IMDb <span id="hero-rating">8.7</span></p>
+      <h1>Смотри <em>по порядку</em>,<br>а не по сезонам</h1>
+      <p class="hero__lead">Это не все серии подряд, а <b>выжимка 175 важных эпизодов</b> — в той самой последовательности, что в вашей таблице. В каждой карточке сказано, <b>зачем её смотреть</b> и какой сюжет она двигает.</p>
+      <div class="hero__stats">
+        <div class="stat"><b id="stat-count">175</b><span>серий в таблице</span></div>
+        <div class="stat"><b id="stat-seasons">10</b><span>сезонов</span></div>
+        <div class="stat"><b id="stat-videos">175</b><span>видео на RuTube</span></div>
+        <div class="stat"><b id="stat-done">0</b><span>просмотрено</span></div>
+      </div>
+      <div class="hero__actions">
+        <button class="btn btn--primary" id="hero-start">▶ Смотреть с первой серии</button>
+        <a class="btn btn--ghost" href="#search-box" id="hero-search">Найти серию</a>
+      </div>
+    </div>
+    <div class="hero__poster" aria-hidden="true">
+      <img id="hero-poster" alt="" src="" width="220" height="330" loading="lazy">
+    </div>
+  </div>
+</div>
+
+<main>
+  <section class="toolbar" aria-label="Поиск и фильтры">
+    <div class="toolbar__row">
+      <label class="search">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m20 20-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        <input id="search-box" type="search" placeholder="Поиск по названию (рус./англ.), описанию или № серии…" autocomplete="off" spellcheck="false">
+        <kbd>/</kbd>
+      </label>
+      <div class="chips" id="status-chips" role="group" aria-label="Статус просмотра">
+        <button class="chip is-active" data-status="all">Все</button>
+        <button class="chip" data-status="unwatched">Не просмотрено</button>
+        <button class="chip" data-status="watched">Просмотрено</button>
+      </div>
+    </div>
+    <div class="toolbar__row toolbar__row--seasons">
+      <div class="season-chips" id="season-chips" role="group" aria-label="Сезоны"></div>
+      <div class="toolbar__right">
+        <label class="toggle" title="Показывать…"><input type="checkbox" id="only-important"> <span>только ★</span></label>
+        <span class="results-count" id="results-count" aria-live="polite"></span>
+      </div>
+    </div>
+  </section>
+
+  <section class="episodes" aria-label="Серии по порядку">
+    <div class="grid" id="episode-grid"></div>
+    <div class="empty" id="empty-state" hidden>
+      <div class="empty__icon">🔍</div>
+      <h3>Ничего не нашлось</h3>
+      <p>Попробуйте изменить запрос или сбросить фильтры.</p>
+      <button class="btn btn--primary" id="btn-reset-filters">Сбросить фильтры</button>
+    </div>
+  </section>
+
+  <nav class="pager" id="pager" aria-label="Страницы списка">
+    <button class="btn btn--ghost" id="btn-more" hidden>Показать ещё <span id="more-count"></span></button>
+    <p class="pager__hint" id="pager-hint"></p>
+  </nav>
+</main>
+
+<footer class="footer">
+  <div class="footer__inner">
+    <div>
+      <strong>Откуда данные</strong>
+      <ul class="footer__links">
+        <li><a href="https://en.wikipedia.org/wiki/List_of_Adventure_Time_episodes" target="_blank" rel="noopener">Википедия (en) — серии, описания, даты</a></li>
+        <li><a href="https://ru.wikipedia.org/wiki/%D0%A1%D0%BF%D0%B8%D1%81%D0%BE%D0%BA_%D1%8D%D0%BF%D0%B8%D0%B7%D0%BE%D0%B4%D0%BE%D0%B2_%D0%BC%D1%83%D0%BB%D1%8C%D1%82%D1%81%D0%B5%D1%80%D0%B8%D0%B0%D0%BB%D0%B0_%C2%AB%D0%92%D1%80%D0%B5%D0%BC%D1%8F_%D0%BF%D1%80%D0%B8%D0%BA%D0%BB%D1%8E%D1%87%D0%B5%D0%BD%D0%B8%D0%B9%C2%BB" target="_blank" rel="noopener">Википедия (ru) — русские названия</a></li>
+        <li><a href="https://www.imdb.com/title/tt1305826/" target="_blank" rel="noopener">IMDb / Cinemeta — обложки и превью серий</a></li>
+        <li><a href="https://rutube.ru/" target="_blank" rel="noopener">RuTube — видео для просмотра</a></li>
+      </ul>
+    </div>
+    <div class="footer__note">
+      <p>Порядок серий взят из вашей таблицы <code>AdventureTime.csv</code>. Серии, которые в таблице идут «не по порядку», специально показаны так, как в таблице.</p>
+      <p>Видео открывается через официальный встроенный плеер RuTube. Если ролик не загрузился, откройте его на сайте-источнике по кнопке.</p>
+    </div>
+  </div>
+</footer>
+
+<dialog class="modal" id="player-modal" aria-label="Плеер">
+  <div class="modal__frame">
+    <div class="modal__head">
+      <div class="modal__titles">
+        <span class="modal__order" id="modal-order"></span>
+        <h2 id="modal-title"></h2>
+        <span class="modal__sub" id="modal-sub"></span>
+      </div>
+      <button class="iconbtn" id="modal-close" aria-label="Закрыть плеер">✕</button>
+    </div>
+    <div class="modal__player" id="modal-player">
+      <iframe id="player-frame" title="Плеер RuTube" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen loading="lazy"></iframe>
+      <div class="modal__loader" id="player-loader"><span class="spinner"></span> Загружаем плеер…</div>
+      <div class="modal__blocked" id="player-blocked" hidden>
+        <p>Плеер не вернул видео. Откройте эту серию на RuTube:</p>
+        <a class="btn btn--primary" id="player-open" target="_blank" rel="noopener">Открыть на RuTube ↗</a>
+      </div>
+    </div>
+    <div class="modal__body">
+      <p class="modal__reason" id="modal-reason"></p>
+      <p class="modal__summary" id="modal-summary"></p>
+      <div class="modal__meta" id="modal-meta"></div>
+      <div class="modal__actions">
+        <button class="btn btn--primary" id="modal-watch">✓ Я посмотрел(а)</button>
+        <button class="btn btn--ghost" id="modal-prev">← Предыдущая</button>
+        <button class="btn btn--ghost" id="modal-next">Следующая →</button>
+        <a class="btn btn--ghost" id="modal-rutube" target="_blank" rel="noopener">Открыть на RuTube ↗</a>
+      </div>
+    </div>
+  </div>
+</dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="app.js"></script>
+</body>
+</html>

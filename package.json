@@ -1,0 +1,14 @@
+{
+  "name": "adventure-time-guide",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Гид по «Времени приключений»: 175 серий в порядке из таблицы AdventureTime.csv",
+  "type": "module",
+  "scripts": {
+    "start": "node serve.mjs",
+    "dev": "node serve.mjs",
+    "build:data": "node scripts/build-data.mjs",
+    "fetch:all": "node scripts/fetch-wikipedia.mjs && node scripts/fetch-cinemeta.mjs && node scripts/fetch-ru-episodes.mjs && node scripts/fetch-rutube.mjs && node scripts/build-data.mjs",
+    "test": "node --test scripts/smoke.test.mjs"
+  }
+}
