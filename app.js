@@ -478,7 +478,7 @@
         ${hasVideo ? `<span class="thumb__dur" title="Длительность видео на RuTube">${fmtDuration(e.video.duration)}</span>` : ''}
         ${w ? '<span class="thumb__badge-watched">✓ просмотрено</span>' : ''}
         <button class="thumb__play" data-action="play" aria-label="Смотреть ${esc(e.title)} в плеере" title="Открыть плеер в большом окне"><span>▶</span></button>
-        ${timeOf(e) > 0 && !w ? `<span class="thumb__tc" title="Сохранённый таймкод">⏱ ${fmtTime(timeOf(e))}</span>` : ''}
+        ${timeOf(e) > 0 && !w ? `<span class="thumb__tc" title="Вы остановились на этом моменте">⏱ ${fmtTime(timeOf(e))}</span>` : ''}
       </div>
       <div class="card__body">
         <div class="card__title-row">
@@ -564,7 +564,7 @@
     $('#resume-title').textContent = `${e.ruTitle || e.title} · #${e.order} из ${state.entries.length}`;
     $('#resume-meta').textContent = finished
       ? 'Серия просмотрена — можно пересмотреть'
-      : (t > 0 ? `Таймкод: ${fmtTime(t)}${dur ? ' из ' + fmtTime(dur) : ''}` : 'Таймкод пока не сохранён — просто откройте серию');
+      : (t > 0 ? `Остановились на ${fmtTime(t)}${dur ? ' из ' + fmtTime(dur) : ''}` : 'Место остановки ещё не записано — просто откройте серию');
     const contBtn = $('#resume-continue');
     contBtn.textContent = finished ? '▶ Пересмотреть' : (t > 0 ? `▶ Продолжить с ${fmtTime(t)}` : '▶ Продолжить');
     contBtn.onclick = () => openPlayer(e, { startAt: finished ? 0 : t });
@@ -632,33 +632,6 @@
       // помним, что для «Продолжить» серия начиналась с нуля только пока таймкод не сохранён заново
       saveLast(e);
     });
-    // Ручной таймкод: пользователь вводит «мм:сс» (или «ч:мм:сс», или секунды) и жмёт «Сохранить».
-    // Сохраняется в localStorage для этой серии; потом «Продолжить» откроет её с этой минуты.
-    const tcForm = $('#timecode-form');
-    const tcInput = $('#timecode-input');
-    if (tcForm) {
-      tcForm.addEventListener('submit', (ev) => {
-        ev.preventDefault();
-        if (!currentEntry) return;
-        const sec = parseUserTime(tcInput.value);
-        if (sec === null) { toast('Формат: мм:сс, например 07:30'); tcInput.focus(); return; }
-        setTime(currentEntry, sec);
-        saveLast(currentEntry);
-        timeTracker.last = sec;
-        timeTracker.src = 'manual';
-        toast(`Таймкод ${fmtTime(sec)} сохранён ✓`);
-        tcInput.value = '';
-        // если введённый таймкод больше длительности — предупредим, но сохраним (плеер сам решит)
-        const dur = currentEntry.video?.duration || 0;
-        if (dur && sec > dur) toast('Таймкод больше длительности серии — проверьте');
-        currentResume = sec;
-        // перезапускаем плеер с новой секунды (сам плеер при этом может прислать старые события —
-        // их отсекает проверка времени в onMessage)
-        fillModal(currentEntry, sec);
-        // и обновим тексты кнопок «Продолжить» в шапке/плашке/hero (они пересчитываются по state)
-        renderStats();
-      });
-    }
     // при закрытии любым способом (крестик, Esc, form method=dialog) сохраняем
     modal.addEventListener('close', () => {
       document.body.style.overflow = '';
@@ -753,25 +726,17 @@
     const tcBadge = $('#modal-tc-badge');
     if (tcBadge) tcBadge.hidden = true;
 
-    // Строка «последний таймкод» в шапке плеера
+    // Строка «где вы остановились» в шапке плеера
     const tc = $('#modal-timecode');
     if (tc) {
       const saved = timeOf(e);
-      if (startAt > 0) tc.textContent = `▶ Продолжаем с ${fmtTime(startAt)}`;
-      else if (saved > 0) tc.textContent = `Сохранённый таймкод: ${fmtTime(saved)}`;
+      if (startAt > 0) tc.textContent = `▶ Продолжаем с места остановки — ${fmtTime(startAt)}`;
+      else if (saved > 0) tc.textContent = `Вы остановились на ${fmtTime(saved)}`;
       else tc.textContent = '';
     }
-    // кнопки «с начала» / «продолжить с таймкода» ставит refreshModalMeta (ниже)
     $('#modal-from-start').hidden = true;
     $('#modal-continue-time').hidden = true;
-    // поле ручного таймкода показывает текущий сохранённый
-    const tcInput = $('#timecode-input');
-    if (tcInput && document.activeElement !== tcInput) {
-      tcInput.placeholder = startAt > 0 ? fmtTime(startAt) : 'мм:сс';
-      tcInput.value = '';
-    }
-    // После fillModal — обновляем кнопку «Продолжить с таймкода» (она видна, только когда
-    // сохранённый таймкод есть и мы сейчас не на нём — например, после «С начала»)
+    // После fillModal — обновляем кнопки «с начала» / «продолжить с места остановки»
     refreshModalMeta();
 
     if (e.video) {
@@ -792,9 +757,8 @@
         if (!loaded) console.debug('[guide] плеер долго грузится, но мы его не блокируем');
       }, 15000);
       $('#modal-rutube').style.display = '';
-      // Отслеживание таймкода: плеер RuTube кросс-доменный, DOM не читаем.
-      // Если в iframe есть постсообщения от RuTube с позицией — учитываем; иначе применяем
-      // ручной таймкод (поле «Таймкод» в шапке окна — вводится пользователем с 00:00).
+      // Позиция воспроизведения: плеер RuTube кросс-доменный, DOM не читаем, но сам шлёт
+      // postMessage (player:currentTime / player:changeState). Ловим их и сохраняем место остановки.
       startTimeTracking(e, startAt);
     } else {
       $('#modal-rutube').style.display = 'none';
@@ -805,24 +769,28 @@
     }
   }
 
-  // ───────── таймкод из плеера ─────────
-  // RuTube — кросс-доменный iframe, его позицию из DOM не достать. Пытаемся поймать
-  // postMessage от плеера (ru/ru/player/state, timeupdate и т.п.), а если их нет —
-  // работаем по «ручному» таймкоду, который пользователь сохраняет кнопкой / вводит в
-  // поле в шапке окна. В любом случае таймкод пишется в localStorage.
-  let timeTracker = { key: null, timer: null, last: 0, src: 'manual' };
+  // ───────── позиция воспроизведения из плеера RuTube ─────────
+  // Плеер RuTube (кросс-доменный iframe) сам шлёт postMessage-события:
+  //   player:currentTime { currentTime, time, duration }, player:changeState { state: playing|paused|… }
+  // Ловим их и сохраняем «место остановки» в localStorage — автоматически, без ручного ввода.
+  let timeTracker = { key: null, timer: null, last: 0, src: 'player', videoId: '', duration: 0 };
 
   function startTimeTracking(e, startAt) {
     stopTimeTracking();
     const k = keyOf(e);
     timeTracker.key = k;
     timeTracker.last = startAt > 0 ? startAt : timeOf(e);
-    // Плеер RuTube (и большинство встраиваемых плееров) может слать постсообщения о позиции.
-    // ВАЖНО: не доверяем им, пока сообщение не будет явно опознано как «время воспроизведения»
-    // с валидным диапазоном (0..duration). Иначе стартовые сообщения чужого плеера (0/NULL)
-    // затирают только что сохранённый пользователем таймкод («03:21» → «00:00»).
-    // При явной ошибке/неоднозначности — не трогаем сохранённое значение.
+    timeTracker.videoId = e.video?.id || '';
+    timeTracker.duration = Number(e.video?.duration) || 0;
+    // Плеер RuTube шлёт postMessage вида:
+    //   {"type":"player:currentTime","data":{"videoId":"…","time":12.34,"currentTime":12.34,"duration":712.2,"playerId":"video_frame"}}
+    //   {"type":"player:changeState","data":{"status":"playing|paused|seeking|…","isPlaying":true}}
+    //   {"type":"player:init","data":{"videoId":"…"}} / {"type":"player:ready",...}
+    // По ним и сохраняем реальную позицию — «где остановился в просмотре».
+    // ВАЖНО: реклама/преролл тоже шлёт currentTime (свои 0.1–30 сек) — её события игнорируем,
+    // иначе место остановки «откатится» на секунды рекламы. Считаем только основной контент.
     const dur = Number(e.video?.duration) || 0;
+    timeTracker.adPlaying = false;
     timeTracker.onMessage = (ev) => {
       if (currentEntry !== e) return;
       const frame = $('#player-frame');
@@ -830,39 +798,105 @@
       let d = ev.data;
       if (typeof d === 'string') { try { d = JSON.parse(d); } catch { return; } }
       if (!d || typeof d !== 'object') return;
-      // Опознаём сообщение о времени: должны быть явные поля времени и/или тип события
       const type = String(d.type || d.event || d.action || '').toLowerCase();
-      const isTimeEvent = /(^|[._-])(time|timeupdate|currenttime|seek|seeked|progress|position)($|[._-])/.test(type);
-      const raw = firstTimeField(d);
-      if (raw === null) return;
-      if (!Number.isFinite(raw) || raw < 0) return;
-      const s = Math.floor(raw);
-      if (dur > 0 && s > dur + 5) return; // явно не наша длительность — мусор
-      // Подозрительно: 0 вскоре после сохранённого ненулевого таймкода и это не начало
-      if (s === 0 && timeTracker.last > 3) return;
-      // Принимаем только если это похоже на реальное событие времени (есть тип или поля цифр
-      // плюс значения меняются), и это не одиночное эхо старта.
-      if (!isTimeEvent && !('currentTime' in d || 'current_time' in d)) return;
-      // «откат» на ранний момент без явного seek игнорируем (перезагрузка страницы плеера)
-      if (s < timeTracker.last - 3 && !/seek/.test(type)) return;
-      timeTracker.last = s;
-      timeTracker.src = 'player';
-      setTime(e, s, 'player');
-      saveLast(e);
-      updateTimecodeLabel();
-      renderStats();
-      const badge = $('#modal-tc-badge');
-      if (badge) { badge.hidden = false; badge.textContent = `⏱ ${fmtTime(s)} · сохраняется автоматически`; }
+      const data = d.data && typeof d.data === 'object' ? d.data : d;
+
+      // Реклама: включаем режим «не сохранять» на время преролла/мидролла.
+      // player:adStart / player:adBegin / player:adError (события рекламы) → adPlaying=true;
+      // player:adEnd (реклама закончилась) → false. Основной currentTime с правильной
+      // длительностью тоже сбрасывает этот режим (см. ниже).
+      if (type.startsWith('player:ad')) {
+        if (/adstart|adbegin|adend|adfinish|adcomplete/i.test(type)) {
+          timeTracker.adPlaying = !/adend|adfinish|adcomplete/i.test(type);
+        } else {
+          // adError, adEvent, adLoaded, adPlay... — реклама ещё в процессе
+          timeTracker.adPlaying = true;
+        }
+        return;
+      }
+
+      if (type === 'player:init' || type === 'player:ready') {
+        // идентификатор видео из плеера — сверяем, что это наша серия (защита от чужого iframe)
+        if (data.videoId) timeTracker.videoId = String(data.videoId);
+        return;
+      }
+      if (type === 'player:durationchange' || type === 'player:durationChange'.toLowerCase()) {
+        const dv = Number(data.duration);
+        if (Number.isFinite(dv) && dv > 0) timeTracker.duration = dv;
+        return;
+      }
+      // Текущая позиция
+      if (type === 'player:currenttime' || type === 'player:timeupdate' || type === 'timeupdate' || type === 'player:seeked' || type === 'player:seek') {
+        if (timeTracker.videoId && data.videoId && String(data.videoId) !== timeTracker.videoId) return;
+        const raw = data.currentTime ?? data.time ?? data.position ?? data.seconds;
+        const cur = Number(raw);
+        if (!Number.isFinite(cur) || cur < 0) return;
+        const total = Number(data.duration) || timeTracker.duration || dur;
+        // РЕКЛАМА: во время преролла duration в event = длительность рекламы (≈30 с), а не серии.
+        // Пока ad-режим — событие не наше, пропускаем; сбрасываем его при первом currentTime,
+        // у которого длительность совпадает с длительностью серии (±8 с).
+        if (timeTracker.adPlaying) {
+          if (total > 0 && dur > 0 && Math.abs(total - dur) <= 8) timeTracker.adPlaying = false;
+          else return;
+        }
+        if (total > 0 && dur > 0 && Math.abs(total - dur) > 8) return; // длительность чужого ролика (рекламы)
+        if (total > 0 && cur > total + 5) return; // явно не наша длительность — мусор
+        // Игнорируем служебный «0» в первые мгновения загрузки, если уже есть прогресс
+        if (cur < 0.5 && timeTracker.last > 3) return;
+        // Откат назад без явного seek — игнорируем (перезагрузка медиа)
+        if (cur < timeTracker.last - 1.5 && !/seek/.test(type)) return;
+        timeTracker.last = cur;
+        timeTracker.duration = total || timeTracker.duration;
+        timeTracker.src = 'player';
+        // Пишем в секундах — округляем ВВЕРХ (ceil), чтобы при возобновлении не пересматривать
+        // последние доли секунды; при масштабе «серию смотрю заново» это не мешает.
+        const s = Math.ceil(cur);
+        // При перемотке вперёд/назад разрешаем только реальное изменение
+        const stored = Number(state.user.times[k] || 0);
+        if (s === stored && type !== 'player:seeked') { updateContinueBadge(s); return; }
+        setTime(e, s, 'player');
+        saveLast(e);
+        updateTimecodeLabel();
+        renderStats();
+        updateContinueBadge(s);
+        return;
+      }
+      // Состояние воспроизведения: paused / ended — фиксируем позицию как точку остановки
+      if (type === 'player:changestate' || type === 'player:changestate'.toLowerCase()) {
+        const status = String(data.status || data.state || '').toLowerCase();
+        if (status === 'paused' || status === 'ended' || status === 'stopped') {
+          const cur = Number(timeTracker.last || 0);
+          if (cur > 0) {
+            const s = Math.floor(cur);
+            setTime(e, s, 'player');
+            saveLast(e);
+            renderStats();
+          }
+        }
+        return;
+      }
+      // На всякий случай — сообщения без типа, но с полями времени
+      const sec = firstTimeField(d);
+      if (sec !== null && Number.isFinite(sec) && sec >= 0) {
+        if (sec < 0.5 && timeTracker.last > 3) return;
+        if (sec < timeTracker.last - 1.5) return;
+        timeTracker.last = sec;
+        timeTracker.src = 'player';
+        setTime(e, Math.ceil(sec), 'player');
+        saveLast(e);
+        updateTimecodeLabel();
+        renderStats();
+        updateContinueBadge(Math.ceil(sec));
+      }
     };
     window.addEventListener('message', timeTracker.onMessage);
-    // Некоторые плееры отдают позицию только из DOM <video> (у нас cross-origin его не
-    // видно, поэтому работает ручной таймкод). Для embed-источников, которые всё же
-    // доступны, раз в секунду пробуем прочитать video.currentTime — в try/catch, тихо.
+    // Резерв: если у плеера всё же доступен DOM <video> (не кросс-домен / dev-сборка),
+    // раз в секунду читаем currentTime. У настоящего RuTube это просто no-op (try/catch).
     timeTracker.timer = setInterval(() => {
       if (currentEntry !== e) return;
       try {
         const frame = $('#player-frame');
-        const doc = frame.contentDocument; // cross-origin → null/throw, и это нормально
+        const doc = frame.contentDocument; // cross-origin → null/throw
         if (!doc) return;
         const v = doc.querySelector('video');
         if (v && Number.isFinite(v.currentTime)) {
@@ -874,11 +908,10 @@
             saveLast(e);
             updateTimecodeLabel();
             renderStats();
-            const badge = $('#modal-tc-badge');
-            if (badge) { badge.hidden = false; badge.textContent = `⏱ ${fmtTime(sec)} · сохраняется автоматически`; }
+            updateContinueBadge(sec);
           }
         }
-      } catch { /* cross-origin: работаем с ручным таймкодом */ }
+      } catch { /* cross-origin: работаем только по postMessage */ }
     }, 1000);
   }
 
@@ -905,21 +938,17 @@
     const tc = $('#modal-timecode');
     if (!tc || !currentEntry) return;
     const t = timeOf(currentEntry);
-    const resuming = currentResume > 0 && t === currentResume; // только что открыли с таймкода
+    const resuming = currentResume > 0 && t === currentResume; // только что открыли с места остановки
     if (!t) { tc.textContent = ''; return; }
-    tc.textContent = resuming ? `▶ Продолжаем с ${fmtTime(t)}`
-      : (timeTracker.src === 'player' ? `Плеер на ${fmtTime(t)}` : `Сохранённый таймкод: ${fmtTime(t)}`);
+    tc.textContent = resuming ? `▶ Продолжаем с места остановки — ${fmtTime(t)}`
+      : `Вы остановились на ${fmtTime(t)}`;
   }
-  /** Ручное сохранение таймкода из поля ввода (формат mm:ss или hh:mm:ss или число секунд). */
-  function parseUserTime(str) {
-    const s = String(str || '').trim();
-    if (!s) return null;
-    if (/^\d+(\.\d+)?$/.test(s)) return Math.floor(Number(s));
-    const parts = s.split(':').map((x) => x.trim());
-    if (parts.some((x) => !/^\d+$/.test(x)) || parts.length > 3) return null;
-    let sec = 0;
-    for (const p of parts) sec = sec * 60 + Number(p);
-    return sec;
+  /** Маленький бейдж в углу плеера: «⏱ 03:21 · место остановки сохранено». */
+  function updateContinueBadge(sec) {
+    const badge = $('#modal-tc-badge');
+    if (!badge) return;
+    badge.hidden = false;
+    badge.textContent = `⏱ ${fmtTime(sec)} · место остановки сохраняется`;
   }
 
   function refreshModalMeta() {
@@ -939,7 +968,7 @@
     const fromStart = $('#modal-from-start');
     if (cont) {
       cont.hidden = !(saved > 0 && currentResume !== saved);
-      cont.textContent = `↻ Продолжить с ${fmtTime(saved)}`;
+      cont.textContent = `↻ Продолжить с места остановки — ${fmtTime(saved)}`;
     }
     if (fromStart) fromStart.hidden = !(currentResume > 0);
   }

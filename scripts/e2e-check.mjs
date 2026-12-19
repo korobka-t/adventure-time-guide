@@ -111,6 +111,7 @@ async function main() {
   results.modalTitle = await evalJs('document.querySelector("#modal-title")?.textContent');
   results.playerSrc = await evalJs('document.querySelector("#player-frame")?.src?.slice(0,70)');
   results.blockedHidden = await evalJs('document.querySelector("#player-blocked").hidden');
+  results.manualTimecodeFieldGone = await evalJs('!document.querySelector("#timecode-input")');
   await shot('atg-e2e-modal.png');
   await sleep(16000);
   results.blockedAfter16s = await evalJs('document.querySelector("#player-blocked").hidden');

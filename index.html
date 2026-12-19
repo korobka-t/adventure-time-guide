@@ -91,7 +91,7 @@
       <div class="resume__actions">
         <button class="btn btn--primary btn--small" id="resume-continue">▶ Продолжить</button>
         <button class="btn btn--ghost btn--small" id="resume-from-start">С начала</button>
-        <button class="btn btn--ghost btn--small" id="resume-dismiss" aria-label="Сбросить прогресс этой серии" title="Забыть таймкод этой серии">✕</button>
+        <button class="btn btn--ghost btn--small" id="resume-dismiss" aria-label="Сбросить прогресс этой серии" title="Забыть место остановки этой серии">✕</button>
       </div>
     </div>
     <div class="grid" id="episode-grid"></div>
@@ -123,7 +123,7 @@
     </div>
     <div class="footer__note">
       <p>Порядок серий задан таблицей <a href="https://gist.github.com/CharlieScarver/ef5d6f43a7c3b63ec1cc4dbce66f5579#file-adventuretime-csv" target="_blank" rel="noopener"><code>AdventureTime.csv</code></a> (список важных серий «Времени приключений» на GitHub Gist, автор <b>CharlieScarver</b>; форк от <a href="https://gist.github.com/austinpray/175309550bf31dd6b904" target="_blank" rel="noopener">austinpray</a>, который, в свою очередь, вырос из <a href="https://www.reddit.com/r/adventuretime/comments/2vt41x/adventure_time_episode_list_recommended_episodes/" target="_blank" rel="noopener">подборки с r/adventuretime</a>). Именно она определяет, какие серии и в каком порядке здесь показаны — включая серии «не по порядку», которые специально идут так, как в таблице.</p>
-      <p>Видео открывается через официальный встроенный плеер RuTube. Если ролик не загрузился, откройте его на сайте-источнике по кнопке.</p>
+      <p>Место остановки в просмотре сохраняется в браузере автоматически (по событиям плеера RuTube) — кнопка «Продолжить» откроет серию с того момента, где вы остановились.</p>
     </div>
   </div>
 </footer>
@@ -137,14 +137,8 @@
         <span class="modal__sub" id="modal-sub"></span>
         <span class="modal__tc" id="modal-timecode"></span>
       </div>
-      <form class="timecode" id="timecode-form" autocomplete="off" title="Сохранить таймкод, чтобы потом продолжить с этой минуты">
-        <label for="timecode-input">Таймкод</label>
-        <input id="timecode-input" type="text" inputmode="numeric" placeholder="мм:сс" maxlength="8" aria-label="Таймкод в формате мм:сс">
-        <button type="submit" class="btn btn--primary btn--small" id="timecode-save">Сохранить</button>
-      </form>
       <button class="iconbtn" id="modal-close" aria-label="Закрыть плеер" title="Закрыть">✕</button>
       <!-- крестик — единственный способ закрыть кликом; клик по затемнению окно не закрывает -->
-    
     </div>
     <div class="modal__player" id="modal-player">
       <iframe id="player-frame" title="Плеер RuTube" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen loading="lazy"></iframe>
@@ -163,7 +157,7 @@
         <button class="btn btn--primary" id="modal-watch">✓ Я посмотрел(а)</button>
         <button class="btn btn--ghost" id="modal-prev">← Предыдущая</button>
         <button class="btn btn--ghost" id="modal-next">Следующая →</button>
-        <button class="btn btn--ghost" id="modal-continue-time" hidden>↻ Продолжить с таймкода</button>
+        <button class="btn btn--ghost" id="modal-continue-time" hidden>↻ Продолжить с места остановки</button>
         <button class="btn btn--ghost" id="modal-from-start" hidden>⏮ С начала</button>
         <a class="btn btn--ghost" id="modal-rutube" target="_blank" rel="noopener">Открыть на RuTube ↗</a>
       </div>
