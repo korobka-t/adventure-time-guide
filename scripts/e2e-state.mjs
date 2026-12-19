@@ -82,7 +82,13 @@ async function main() {
 
   // 5) перезагружаем страницу — состояние должно восстановиться из localStorage
   await send('Page.reload');
-  await sleep(2500);
+  // на GitHub Pages после reload данные приходят чуть позже — ждём, пока появится плашка
+  for (let i = 0; i < 40; i++) {
+    const ready = await evalJs('(() => { const b = document.querySelector("#resume-banner"); return !!b && !b.hidden; })()');
+    if (ready) break;
+    await sleep(300);
+  }
+  await sleep(500);
   R.afterReloadBannerVisible = await evalJs('!document.querySelector("#resume-banner").hidden');
   R.afterReloadBannerTitle = await evalJs('document.querySelector("#resume-title").textContent');
   R.afterReloadBannerMeta = await evalJs('document.querySelector("#resume-meta").textContent');
