@@ -48,6 +48,11 @@ async function main() {
   await sleep(3500);
   R.opened = await evalJs('document.querySelector("#modal-title").textContent');
   R.srcWithAutoplay = await evalJs('document.querySelector("#player-frame").src.includes("autoplay=1")');
+  // замечание: при запуске с GitHub Pages RuTube может показать «Видео недоступно по решению
+  // правообладателя / VPN» (зависит от сети/прокси) — тогда прогресс не появится, и тест это увидит. Ждём до 25с, есть ли воспроизведение:
+  let playing = false;
+  for (let i = 0; i < 25; i++) { await sleep(1000); const t = await evalJs('localStorage.getItem("atg:times:v1") || "{}"'); if (t !== '{}') { playing = true; break; } }
+  R.progressAutoStarted = playing;
 
   // 2) обеспечим видимость плеера и кликнем по его центру (кнопка play, если автоплей не сработал)
   await evalJs('document.querySelector("#player-frame").scrollIntoView({block:"center"})'); await sleep(500);
