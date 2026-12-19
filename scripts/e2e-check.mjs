@@ -83,9 +83,7 @@ async function main() {
   results.doneAfterCheck = await evalJs('document.querySelector("#done-count")?.textContent');
   results.watchedCards = await evalJs('document.querySelectorAll(".card.is-watched").length');
 
-  // 1) клик по превью → видео стартует ПРЯМО В КАРТОЧКЕ (без модалки)
-  //    Настоящий плеер RuTube здесь реальный (cross-origin), поэтому проверяем:
-  //    класс is-playing, исчезновение наших перехватчиков, src с autoplay=1 и кто сверху.
+  // 1) клик по кнопке «▶ Смотреть» на карточке → открывается БОЛЬШОЕ окно плеера
   async function mouseClick(x, y) {
     await send('Input.dispatchMouseEvent', { type: 'mouseMoved', x, y });
     await send('Input.dispatchMouseEvent', { type: 'mousePressed', x, y, button: 'left', clickCount: 1 });
@@ -94,44 +92,35 @@ async function main() {
   }
   await evalJs('window.scrollTo(0, document.querySelector(".card").getBoundingClientRect().top + window.scrollY - 90);');
   await sleep(500);
-  const gatePos = await evalJs(`(() => { const g = document.querySelector('.card .thumb__gate'); const r = g.getBoundingClientRect(); return { x: Math.round(r.left + r.width/2), y: Math.round(r.top + r.height/2) }; })()`);
+  const gatePos = await evalJs(`(() => { const g = document.querySelector('.card .thumb__play'); const r = g.getBoundingClientRect(); return { x: Math.round(r.left + r.width/2), y: Math.round(r.top + r.height/2) }; })()`);
   await mouseClick(gatePos.x, gatePos.y);
-  await sleep(700);
-  results.inCardPlaying = await evalJs('document.querySelector(".card").classList.contains("is-playing")');
-  results.inCardGateRemoved = await evalJs('!document.querySelector(".card .thumb__gate")');
-  results.inCardOverlayRemoved = await evalJs('!document.querySelector(".card .thumb__overlay")');
-  results.inCardAutoplayUrl = await evalJs('(() => { const s = document.querySelector(".card .thumb__frame").src; return s.slice(0,60) + " → " + (/autoplay=1/.test(s) ? "autoplay=1" : "NO AUTOPLAY"); })()');
-  results.modalStillClosed = await evalJs('!document.querySelector("#player-modal").open');
-  // что лежит ПОВЕРХ плеера после клика: должен быть только iframe (наши слои удалены)
-  results.elementsOnTopOfIframe = await evalJs(`(() => {
-    const f = document.querySelector('.card .thumb__frame');
-    const r = f.getBoundingClientRect();
-    return document.elementsFromPoint(r.left + r.width/2, r.top + r.height/2).slice(0,3).map(el => el.tagName + '.' + (el.className||'').toString().slice(0,40));
-  })()`);
-  await shot('atg-e2e-playing.png');
-  await sleep(6000);
-  await shot('atg-e2e-playing2.png');
+  await sleep(2200);
+  results.modalOpensFromCard = await evalJs('document.querySelector("#player-modal").open');
+  results.modalSrc = await evalJs('(() => { const s = document.querySelector("#player-frame").src; return s.slice(0,60) + " → " + (/autoplay=1/.test(s) ? "autoplay=1" : "NO AUTOPLAY"); })()');
+  results.modalBlockedHidden = await evalJs('document.querySelector("#player-blocked").hidden');
+  await shot('atg-e2e-modal.png');
+  // close via cross
+  await evalJs('document.querySelector("#modal-close").click()');
+  await sleep(600);
+  results.modalClosed = await evalJs('!document.querySelector("#player-modal").open');
 
-  // 2) большая кнопка «в большом плеере» → модалка; в ней НЕ должно быть заглушки «откройте RuTube»
-  // Открываем плеер так же, как пользователь: нажатие на кнопку ⤢ во второй карточке.
-  // (Клик через CDP по документу с iframe сдвигает фокус во фрейм, поэтому жмём напрямую кнопку.)
-  await evalJs('document.querySelectorAll(".card")[1].querySelector(".thumb__overlay").click();');
+  // 2) вторая карточка → большое окно; проверим, что заглушка не появляется и через 16 секунд
+  await evalJs('document.querySelectorAll(".card")[1].querySelector(".thumb__play").click();');
   await sleep(3200);
   results.modalOpen = await evalJs('document.querySelector("#player-modal").open');
   results.modalTitle = await evalJs('document.querySelector("#modal-title")?.textContent');
   results.playerSrc = await evalJs('document.querySelector("#player-frame")?.src?.slice(0,70)');
   results.blockedHidden = await evalJs('document.querySelector("#player-blocked").hidden');
   await shot('atg-e2e-modal.png');
-  // проверим, что заглушка не появляется и через 16 секунд (раньше таймер 12с её показывал)
   await sleep(16000);
   results.blockedAfter16s = await evalJs('document.querySelector("#player-blocked").hidden');
   results.loaderHiddenAfter16s = await evalJs('document.querySelector("#player-loader").classList.contains("is-hidden")');
   await evalJs('document.querySelector("#modal-watch").click();');
   await sleep(300);
+  results.doneAfterUncheck = await evalJs('document.querySelector("#done-count")?.textContent');
   await evalJs('document.querySelector("#modal-close").click();');
   await sleep(500);
-  results.modalClosed = await evalJs('!document.querySelector("#player-modal").open');
-  results.doneAfterUncheck = await evalJs('document.querySelector("#done-count")?.textContent');
+  results.modalClosed2 = await evalJs('!document.querySelector("#player-modal").open');
 
   // мобильный вид
   await send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
@@ -145,5 +134,6 @@ async function main() {
   results.logs = logs.slice(0, 10);
   console.log(JSON.stringify(results, null, 1));
   ws.close();
+  process.exit(0);
 }
-main().catch((e) => { console.error('E2E ERR', e); process.exitCode = 1; });
+main().catch((e) => { console.error('E2E ERR', e); process.exit(1); });

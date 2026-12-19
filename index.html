@@ -82,6 +82,18 @@
   </section>
 
   <section class="episodes" aria-label="Серии по порядку">
+    <div class="resume" id="resume-banner" hidden>
+      <div class="resume__info">
+        <span class="resume__kicker">Вы остановились на</span>
+        <b class="resume__title" id="resume-title"></b>
+        <span class="resume__meta" id="resume-meta"></span>
+      </div>
+      <div class="resume__actions">
+        <button class="btn btn--primary btn--small" id="resume-continue">▶ Продолжить</button>
+        <button class="btn btn--ghost btn--small" id="resume-from-start">С начала</button>
+        <button class="btn btn--ghost btn--small" id="resume-dismiss" aria-label="Сбросить прогресс этой серии" title="Забыть таймкод этой серии">✕</button>
+      </div>
+    </div>
     <div class="grid" id="episode-grid"></div>
     <div class="empty" id="empty-state" hidden>
       <div class="empty__icon">🔍</div>
@@ -122,11 +134,20 @@
         <span class="modal__order" id="modal-order"></span>
         <h2 id="modal-title"></h2>
         <span class="modal__sub" id="modal-sub"></span>
+        <span class="modal__tc" id="modal-timecode"></span>
       </div>
-      <button class="iconbtn" id="modal-close" aria-label="Закрыть плеер">✕</button>
+      <form class="timecode" id="timecode-form" autocomplete="off" title="Сохранить таймкод, чтобы потом продолжить с этой минуты">
+        <label for="timecode-input">Таймкод</label>
+        <input id="timecode-input" type="text" inputmode="numeric" placeholder="мм:сс" maxlength="8" aria-label="Таймкод в формате мм:сс">
+        <button type="submit" class="btn btn--primary btn--small" id="timecode-save">Сохранить</button>
+      </form>
+      <button class="iconbtn" id="modal-close" aria-label="Закрыть плеер" title="Закрыть">✕</button>
+      <!-- крестик — единственный способ закрыть кликом; клик по затемнению окно не закрывает -->
+    
     </div>
     <div class="modal__player" id="modal-player">
       <iframe id="player-frame" title="Плеер RuTube" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen loading="lazy"></iframe>
+      <div class="modal__tc-badge" id="modal-tc-badge" hidden title="Позиция воспроизведения сохраняется автоматически"></div>
       <div class="modal__loader" id="player-loader"><span class="spinner"></span> Загружаем плеер…</div>
       <div class="modal__blocked" id="player-blocked" hidden>
         <p>Плеер не вернул видео. Откройте эту серию на RuTube:</p>
@@ -141,6 +162,8 @@
         <button class="btn btn--primary" id="modal-watch">✓ Я посмотрел(а)</button>
         <button class="btn btn--ghost" id="modal-prev">← Предыдущая</button>
         <button class="btn btn--ghost" id="modal-next">Следующая →</button>
+        <button class="btn btn--ghost" id="modal-continue-time" hidden>↻ Продолжить с таймкода</button>
+        <button class="btn btn--ghost" id="modal-from-start" hidden>⏮ С начала</button>
         <a class="btn btn--ghost" id="modal-rutube" target="_blank" rel="noopener">Открыть на RuTube ↗</a>
       </div>
     </div>
