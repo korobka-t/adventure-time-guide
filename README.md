@@ -1,6 +1,6 @@
 # Время приключений — гид по сериям
 
-Сайт показывает **175 серий мультсериала «Время приключений» в том порядке, что задан вашей таблицей** (`AdventureTime.csv`). Для каждой серии: русское и английское название, «зачем смотреть» (обоснование из таблицы), краткое описание, дата премьеры, кадр из серии — и **плеер RuTube прямо на странице**.
+Сайт показывает **175 серий мультсериала «Время приключений» в том порядке, что задан таблицей** [`AdventureTime.csv`](https://gist.github.com/CharlieScarver/ef5d6f43a7c3b63ec1cc4dbce66f5579#file-adventuretime-csv) — это список важных серий от **CharlieScarver** на GitHub Gist (форк от [austinpray](https://gist.github.com/austinpray/175309550bf31dd6b904), который вырос из [подборки с r/adventuretime](https://www.reddit.com/r/adventuretime/comments/2vt41x/adventure_time_episode_list_recommended_episodes/)). Для каждой серии: русское и английское название, «зачем смотреть» (обоснование из таблицы), краткое описание, дата премьеры, кадр из серии — и **плеер RuTube прямо на странице**.
 
 ## Быстрый старт
 
@@ -42,7 +42,7 @@ npm start            # статический сервер без зависим
 
 ## Как устроен порядок
 
-`data/AdventureTime.csv` — это таблица «какие серии смотреть и зачем». Сайт сохраняет её порядок: серия «The Enchiridion» (S1E5) идёт первой, потом S1E2 и т. д., как в строках таблицы. Для сдвоенных серий, которые в таблице перечислены отдельно (Holly Jolly Secrets 1/2, Lemonhope 1/2), видео подбираются отдельно; у «The More You Moe…» в таблице две строки, а на RuTube одна сдвоенная серия — обеим строкам назначается она.
+`data/AdventureTime.csv` — это таблица «какие серии смотреть и зачем», взятая из [гиста CharlieScarver / AdventureTime.csv](https://gist.github.com/CharlieScarver/ef5d6f43a7c3b63ec1cc4dbce66f5579#file-adventuretime-csv) (форк от [austinpray](https://gist.github.com/austinpray/175309550bf31dd6b904), первоисточник — [r/adventuretime](https://www.reddit.com/r/adventuretime/comments/2vt41x/adventure_time_episode_list_recommended_episodes/)). В README гиста написано: «A list of important adventure time episodes for those in need. Covers all 10 seasons»; звёздочки `*`/`**` в названиях — пометки «частично важное»/«почти филлер». Сайт сохраняет её порядок: серия «The Enchiridion» (S1E5) идёт первой, потом S1E2 и т. д., как в строках таблицы. Для сдвоенных серий, которые в таблице перечислены отдельно (Holly Jolly Secrets 1/2, Lemonhope 1/2), видео подбираются отдельно; у «The More You Moe…» в таблице две строки, а на RuTube одна сдвоенная серия — обеим строкам назначается она.
 
 Привязка видео идёт **по русскому названию** серии (из ru-Википедии), потому что в RuTube нумерация сезонов 7–8 отличается от англоязычной Википедии (например, «Острова» пронумерованы как 8-й сезон). Это проверено: 175 из 175 серий имеют видео, постер и описание.
 

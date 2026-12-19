@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 /**
  * Собирает data/episodes.json из нескольких источников:
- *   1. data/AdventureTime.csv        — порядок просмотра из таблицы (Season, Episode, Title, Reason)
+ *   1. data/AdventureTime.csv        — порядок просмотра из таблицы (Season, Episode, Title, Reason);
+ *      источник: https://gist.github.com/CharlieScarver/ef5d6f43a7c3b63ec1cc4dbce66f5579#file-adventuretime-csv
  *   2. scripts/.cache/season-N.wiki  — английская Википедия: названия, даты, описания, сценаристы
  *   3. scripts/.cache/cinemeta.json  — Cinemeta (IMDb/TVDB): обложки, превью, рейтинг
  *   4. scripts/.cache/rutube.json    — RuTube: видео для плеера (ссылки)
