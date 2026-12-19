@@ -64,10 +64,11 @@ async function main() {
   await sleep(400);
   R.stillOpenAfterBackdropClick = await evalJs('document.querySelector("#player-modal").open');
 
-  // 3) «Плеер прислал позицию» — как в реальном RuTube. 201.4 c → сохраняется 202 (ceil).
+  // 3) «Плеер прислал позицию» — как в реальном RuTube. Время показываем «как в плеере» —
+  //    округляем ВНИЗ: 201.4 c → 201 (03:21), не 03:22; 305.9 → 305 (05:05).
   //    В headless после полной загрузки RuTube-фрейма наши postMessage из родителя не доходят
   //    как ev.source===iframe.contentWindow, поэтому продублируем событие синтетически
-  //    (dispatchEvent от window фрейма недоступен) — создаём MessageEvent с source=iframe.contentWindow:
+  //    — создаём MessageEvent с source=iframe.contentWindow:
   const videoId = await evalJs('document.querySelector("#player-frame").src.split("/embed/")[1].split("/")[0]');
   R.videoId = videoId;
   const post = (type, data) => evalJs(`(() => { const f = document.querySelector('#player-frame'); try { const ev = new MessageEvent('message', { data: ${JSON.stringify({ type, data })}, origin: 'https://rutube.ru', source: f.contentWindow }); window.dispatchEvent(ev); } catch (e) { return 'ERR ' + e.message; } return true; })()`);
@@ -81,7 +82,7 @@ async function main() {
   await sleep(300);
   R.storedAfterAdJunk = await evalJs('localStorage.getItem("atg:times:v1")');
   // после рекламы пришло «правильное» событие основного видео (duration = серия) — можно писать дальше
-  await post('player:currentTime', { videoId, time: 305.2, currentTime: 305.2, duration: 720, playerId: 'video_frame' });
+  await post('player:currentTime', { videoId, time: 305.9, currentTime: 305.9, duration: 720, playerId: 'video_frame' });
   await sleep(400);
   R.storedAfter305 = await evalJs('localStorage.getItem("atg:times:v1")');
   R.lastAfter305 = await evalJs('localStorage.getItem("atg:last:v1")');

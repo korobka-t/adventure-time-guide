@@ -843,17 +843,18 @@
         if (total > 0 && cur > total + 5) return; // явно не наша длительность — мусор
         // Игнорируем служебный «0» в первые мгновения загрузки, если уже есть прогресс
         if (cur < 0.5 && timeTracker.last > 3) return;
-        // Откат назад без явного seek — игнорируем (перезагрузка медиа)
+        // Откат назад без явного seek — игнорируем (перезагрузка медиа).
+        // Небольшие колебания (<1.5 с) тоже игнорируем: пусть счётчик идёт только вперёд.
         if (cur < timeTracker.last - 1.5 && !/seek/.test(type)) return;
         timeTracker.last = cur;
         timeTracker.duration = total || timeTracker.duration;
         timeTracker.src = 'player';
-        // Пишем в секундах — округляем ВВЕРХ (ceil), чтобы при возобновлении не пересматривать
-        // последние доли секунды; при масштабе «серию смотрю заново» это не мешает.
-        const s = Math.ceil(cur);
+        // Пишем в секундах как их показывает плеер — ОКРУГЛЕНИЕ ВНИЗ (floor): так счётчик не
+        // «спешит» на секунду (раньше ceil показывал 00:01, когда плеер ещё на 00:00.4).
+        const s = Math.floor(cur);
         // При перемотке вперёд/назад разрешаем только реальное изменение
         const stored = Number(state.user.times[k] || 0);
-        if (s === stored && type !== 'player:seeked') { updateContinueBadge(s); return; }
+        if (s === stored) { updateContinueBadge(s); return; }
         setTime(e, s, 'player');
         saveLast(e);
         updateTimecodeLabel();
@@ -871,6 +872,7 @@
             setTime(e, s, 'player');
             saveLast(e);
             renderStats();
+            updateContinueBadge(s);
           }
         }
         return;
@@ -882,11 +884,11 @@
         if (sec < timeTracker.last - 1.5) return;
         timeTracker.last = sec;
         timeTracker.src = 'player';
-        setTime(e, Math.ceil(sec), 'player');
+        setTime(e, Math.floor(sec), 'player');
         saveLast(e);
         updateTimecodeLabel();
         renderStats();
-        updateContinueBadge(Math.ceil(sec));
+        updateContinueBadge(Math.floor(sec));
       }
     };
     window.addEventListener('message', timeTracker.onMessage);
