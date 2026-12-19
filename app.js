@@ -63,6 +63,10 @@
   const keyOf = (e) => `${e.season}-${e.episode}`;
   const isWatched = (e) => state.user.watched.has(keyOf(e));
   const isStarred = (e) => state.user.stars.has(keyOf(e));
+  /** Русский перевод поля «Зачем смотреть»; если перевода нет — оригинал. */
+  const reasonRu = (e) => e.reasonRu || e.reason;
+  /** Русский перевод описания серии; если нет — английское описание. */
+  const summaryRu = (e) => e.summaryRu || e.summary || '';
 
   function toggleWatched(e, force) {
     const k = keyOf(e);
@@ -372,7 +376,7 @@
         const hay = [
           e.title, e.ruTitle, e.csvTitle, e.season + ' сезон', e.season + ' сезон ' + e.episode,
           's' + e.season + 'e' + e.episode, 's' + e.season + ' e' + e.episode, 's' + e.season + ' e ' + e.episode,
-          e.season + 'x' + String(e.episode).padStart(2, '0'), 'e' + e.episode, String(e.episode), e.summary, e.reason, e.video?.title, e.video?.author,
+          e.season + 'x' + String(e.episode).padStart(2, '0'), 'e' + e.episode, String(e.episode), e.summary, e.summaryRu, e.reason, e.reasonRu, e.video?.title, e.video?.author,
         ].filter(Boolean).join(' ').toLowerCase();
 
         // S3E10, s3 e10, 3x10, s3-10 — точный номер сезона/серии
@@ -462,7 +466,7 @@
     const isNext = keyOf(e) === nextKey;
     const hasVideo = !!e.video;
     const ruTitle = e.ruTitle ? `«${esc(e.ruTitle)}»` : '';
-    const summary = escapeHtml(e.summary || '');
+    const summary = escapeHtml(summaryRu(e) || '');
     const summaryShort = summary.length > 210 ? summary.slice(0, 207).replace(/\s+\S*$/, '') + '…' : summary;
     const truncated = summary.length > 210;
     const videoId = e.video?.id || '';
@@ -487,7 +491,7 @@
             aria-label="${star ? 'Убрать из избранного' : 'Добавить в избранное'}" aria-pressed="${star}"
             title="${star ? 'Убрать из избранного' : 'В избранное'}">${star ? '★' : '☆'}</button>
         </div>
-        <p class="card__why"><span class="card__why-icon">🎯</span><span><b>Зачем смотреть:</b> ${esc(e.reason)}</span></p>
+        <p class="card__why"><span class="card__why-icon">🎯</span><span><b>Зачем смотреть:</b> ${esc(reasonRu(e))}</span></p>
         <p class="card__summary" data-summary>${summaryShort}${truncated ? ` <button class="more" data-action="more">Читать далее</button>` : ''}</p>
         ${e.note ? `<p class="note">${esc(e.note)}</p>` : ''}
         <div class="card__foot">
@@ -545,7 +549,7 @@
       renderAll();
     } else if (action === 'more') {
       const sum = card.querySelector('[data-summary]');
-      if (sum) { sum.textContent = e.summary; sum.dataset.expanded = '1'; }
+      if (sum) { sum.textContent = summaryRu(e) || ''; sum.dataset.expanded = '1'; }
     }
   });
 
@@ -707,8 +711,8 @@
     $('#modal-order').textContent = `#${e.order} из ${state.entries.length} · сезон ${e.season} · серия ${e.episode}`;
     $('#modal-title').textContent = e.ruTitle ? `${e.title} / ${e.ruTitle}` : e.title;
     $('#modal-sub').textContent = [e.airDate ? fmtDate(e.airDate) : '', e.video ? `RuTube · ${fmtDurationLong(e.video.duration)}` : '', e.video?.author].filter(Boolean).join(' · ');
-    $('#modal-reason').innerHTML = `<span class="card__why-icon">🎯</span><span><b>Зачем смотреть:</b> ${esc(e.reason)}</span>`;
-    $('#modal-summary').textContent = e.summary || '';
+    $('#modal-reason').innerHTML = `<span class="card__why-icon">🎯</span><span><b>Зачем смотреть:</b> ${esc(reasonRu(e))}</span>`;
+    $('#modal-summary').textContent = summaryRu(e) || '';
     const meta = [];
     if (e.note) meta.push(esc(e.note));
     if (e.director) meta.push('Режиссёр: ' + esc(e.director));

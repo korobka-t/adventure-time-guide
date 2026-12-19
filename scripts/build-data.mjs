@@ -351,6 +351,7 @@ async function main() {
   const cinemeta = await loadCinemeta();
   const rutube = await loadJson('rutube.json');
   const ruEpisodes = await loadJson('ru-episodes.json');
+  const translations = await loadJson('translations-ru.json'); // { reasons: {EN: RU}, summaries: {EN: RU} }
 
   const cmByKey = new Map();
   if (cinemeta) {
@@ -419,8 +420,10 @@ async function main() {
       ruTitle,
       csvTitle: row.title,
       reason: row.reason,
+      reasonRu: translations?.reasons?.[row.reason.trim()] || '',
       airDate: match.airDate,
       summary: match.summary,
+      summaryRu: translations?.summaries?.[match.summary] || '',
       summarySegments: match.summarySegments || [],
       overall: match.overall,
       overallRange: match.overallRange || null,
@@ -512,8 +515,10 @@ async function main() {
       ruTitle: e.ruTitle,
       csvTitle: e.csvTitle,
       reason: e.reason,
+      reasonRu: e.reasonRu || '',
       airDate: e.airDate,
       summary: e.summary,
+      summaryRu: e.summaryRu || '',
       summarySegments: e.summarySegments,
       note: e.note || '',
       thumb: e.thumb || '',
