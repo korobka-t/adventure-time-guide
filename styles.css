@@ -348,6 +348,9 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .footer__links a { color: var(--gold); text-decoration: none; border-bottom: 1px dashed rgba(255, 209, 102, 0.4); }
 .footer__links a:hover { border-bottom-style: solid; }
 .footer__note p { margin: 0 0 10px; }
+.footer__adblock { padding: 10px 12px; border-radius: 12px; background: rgba(255, 209, 102, 0.12); border: 1px solid rgba(255, 209, 102, 0.35); color: rgba(253, 246, 227, 0.92); }
+.footer__adblock b { color: var(--gold); }
+.footer__adblock a { color: var(--gold); }
 .footer code { background: rgba(255, 255, 255, 0.1); padding: 1px 6px; border-radius: 6px; font-size: 12px; }
 
 /* ───────── reduced motion & print ───────── */

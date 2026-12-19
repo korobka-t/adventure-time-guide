@@ -2,6 +2,8 @@
 
 Сайт показывает **175 серий мультсериала «Время приключений» в том порядке, что задан таблицей** [`AdventureTime.csv`](https://gist.github.com/CharlieScarver/ef5d6f43a7c3b63ec1cc4dbce66f5579#file-adventuretime-csv) — это список важных серий от **CharlieScarver** на GitHub Gist (форк от [austinpray](https://gist.github.com/austinpray/175309550bf31dd6b904), который вырос из [подборки с r/adventuretime](https://www.reddit.com/r/adventuretime/comments/2vt41x/adventure_time_episode_list_recommended_episodes/)). Для каждой серии: русское и английское название, «зачем смотреть» (обоснование из таблицы), краткое описание, дата премьеры, кадр из серии — и **плеер RuTube прямо на странице**.
 
+> **Совет: поставьте адблок.** Чтобы не смотреть рекламу, лучше всего использовать блокировщик рекламы — расширение вроде [uBlock Origin](https://ublockorigin.com/) (или встроенный блокировщик браузера). Плеер RuTube встроен с рекламой, и адблок её убирает. Коротко об этом написано и в подвале сайта.
+
 ## Быстрый старт
 
 ```bash
